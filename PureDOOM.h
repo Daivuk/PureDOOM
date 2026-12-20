@@ -37593,17 +37593,25 @@ void R_DrawColumn(void)
 
     // Inner loop that does the actual texture mapping,
     //  e.g. a DDA-lile scaling.
-    // This is as fast as it gets.
-    do
+    // The source and colormap pointers are copied to locals: the store
+    // through dest is a byte store, which C lets alias any global, so
+    // the compiler would otherwise reload dc_source and dc_colormap for
+    // every pixel.
     {
-        // Re-map color indices from wall texture column
-        //  using a lighting/special effects LUT.
-        *dest = dc_colormap[dc_source[(frac >> FRACBITS) & 127]];
+        const byte* source = dc_source;
+        const lighttable_t* colormap = dc_colormap;
 
-        dest += SCREENWIDTH;
-        frac += fracstep;
+        do
+        {
+            // Re-map color indices from wall texture column
+            //  using a lighting/special effects LUT.
+            *dest = colormap[source[(frac >> FRACBITS) & 127]];
 
-    } while (count--);
+            dest += SCREENWIDTH;
+            frac += fracstep;
+
+        } while (count--);
+    }
 }
 
 
@@ -37900,20 +37908,29 @@ void R_DrawSpan(void)
     // We do not check for zero spans here?
     count = ds_x2 - ds_x1;
 
-    do
+    // Globals read in the loop are copied to locals first (see
+    // R_DrawColumn): the byte store through dest could alias them.
     {
-        // Current texture index in u,v.
-        spot = ((yfrac >> (16 - 6)) & (63 * 64)) + ((xfrac >> 16) & 63);
+        const byte* source = ds_source;
+        const lighttable_t* colormap = ds_colormap;
+        fixed_t xstep = ds_xstep;
+        fixed_t ystep = ds_ystep;
 
-        // Lookup pixel from flat texture tile,
-        //  re-index using light/colormap.
-        *dest++ = ds_colormap[ds_source[spot]];
+        do
+        {
+            // Current texture index in u,v.
+            spot = ((yfrac >> (16 - 6)) & (63 * 64)) + ((xfrac >> 16) & 63);
 
-        // Next step in u,v.
-        xfrac += ds_xstep;
-        yfrac += ds_ystep;
+            // Lookup pixel from flat texture tile,
+            //  re-index using light/colormap.
+            *dest++ = colormap[source[spot]];
 
-    } while (count--);
+            // Next step in u,v.
+            xfrac += xstep;
+            yfrac += ystep;
+
+        } while (count--);
+    }
 }
 
 

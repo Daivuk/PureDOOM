@@ -43,6 +43,9 @@
 #define FF_FULLBRIGHT 0x8000 // flag in thing->frame
 #define FF_FRAMEMASK 0x7fff
 
+// Vertical position of a raised weapon
+#define WEAPONTOP (32*FRACUNIT)
+
 
 //
 // Overlay psprites are scaled shapes

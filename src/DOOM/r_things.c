@@ -678,6 +678,10 @@ void R_AddSprites(sector_t* sec)
 void R_DrawPSprite(pspdef_t* psp)
 {
     fixed_t tx;
+    fixed_t sx;
+    fixed_t sy;
+    state_t* state;
+    weaponinfo_t* weapon;
     int x1;
     int x2;
     spritedef_t* sprdef;
@@ -686,6 +690,21 @@ void R_DrawPSprite(pspdef_t* psp)
     doom_boolean flip;
     vissprite_t* vis;
     vissprite_t avis;
+
+    // [pd] Stop gun bobbing when shooting, only visually
+    sx = psp->sx;
+    sy = psp->sy;
+    state = viewplayer->psprites[ps_weapon].state;
+    weapon = &weaponinfo[viewplayer->readyweapon];
+    if (state
+        && state != &states[weapon->readystate]
+        && state != &states[S_SAWB] // the chainsaw's second ready state
+        && state != &states[weapon->downstate]
+        && state != &states[weapon->upstate])
+    {
+        sx = FRACUNIT;
+        sy = WEAPONTOP;
+    }
 
     // decide which patch to use
 #ifdef RANGECHECK
@@ -719,7 +738,7 @@ void R_DrawPSprite(pspdef_t* psp)
     flip = (doom_boolean)sprframe->flip[0];
 
     // calculate edges of the shape
-    tx = psp->sx - 160 * FRACUNIT;
+    tx = sx - 160 * FRACUNIT;
 
     tx -= spriteoffset[lump];
     x1 = (centerxfrac + FixedMul(tx, pspritescale)) >> FRACBITS;
@@ -738,7 +757,7 @@ void R_DrawPSprite(pspdef_t* psp)
     // store information in a vissprite
     vis = &avis;
     vis->mobjflags = 0;
-    vis->texturemid = (BASEYCENTER << FRACBITS) + FRACUNIT / 2 - (psp->sy - spritetopoffset[lump]);
+    vis->texturemid = (BASEYCENTER << FRACBITS) + FRACUNIT / 2 - (sy - spritetopoffset[lump]);
     vis->x1 = x1 < 0 ? 0 : x1;
     vis->x2 = x2 >= viewwidth ? viewwidth - 1 : x2;
     vis->scale = pspritescale << detailshift;

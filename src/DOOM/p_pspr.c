@@ -39,7 +39,6 @@
 #define RAISESPEED (FRACUNIT*6)
 
 #define WEAPONBOTTOM (128*FRACUNIT)
-#define WEAPONTOP (32*FRACUNIT)
 
 // plasma cells for a bfg attack
 #define BFGCELLS 40     
@@ -222,12 +221,6 @@ void P_FireWeapon(player_t* player)
     newstate = weaponinfo[player->readyweapon].atkstate;
     P_SetPsprite(player, ps_weapon, newstate);
     P_NoiseAlert(player->mo, player->mo);
-
-    // [pd] Stop gun bobbing when shooting
-    pspdef_t* psp;
-    psp = &player->psprites[ps_weapon];
-    psp->sx = FRACUNIT;
-    psp->sy = WEAPONTOP;
 }
 
 
